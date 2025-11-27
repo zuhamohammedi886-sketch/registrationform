@@ -1,0 +1,7 @@
+Dockerfile
+process.php
+node_modules
+.git
+.gitignore
+*.md
+.env.local

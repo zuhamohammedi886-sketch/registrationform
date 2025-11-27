@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="form-wrapper" id="formContainer">
+            <h1>User Registration</h1>
+            <form id="registrationForm" novalidate>
+                <div class="form-group">
+                    <label for="firstName">First Name:</label>
+                    <input type="text" id="firstName" name="firstName" placeholder="Enter your first name">
+                    <span class="error-message" id="firstNameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Last Name:</label>
+                    <input type="text" id="lastName" name="lastName" placeholder="Enter your last name">
+                    <span class="error-message" id="lastNameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email">
+                    <span class="error-message" id="emailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password">
+                    <span class="error-message" id="passwordError"></span>
+                </div>
+
+                <button type="submit" id="registerNowBtn" class="btn-submit">Register Noww</button>
+            </form>
+        </div>
+
+        <!-- Success Modal -->
+        <div class="modal" id="successModal">
+            <div class="modal-content">
+                <button class="modal-close" id="closeModal">&times;</button>
+                <div class="success-message">
+                    <h2>✓ Registration Successful!</h2>
+                    <p><strong>Name:</strong> <span id="displayName"></span></p>
+                    <p><strong>Email:</strong> <span id="displayEmail"></span></p>
+                </div>
+                <button class="btn-submit" id="registerAgainBtn" style="margin-top: 20px;">Register Another User</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Clear error messages when user starts typing
+            $('#firstName, #lastName, #email, #password').on('input', function() {
+                $(this).siblings('.error-message').text('').hide();
+            });
+
+            // Handle form submission
+            $('#registrationForm').on('submit', function(e) {
+                e.preventDefault();
+
+                // Reset all error messages
+                $('.error-message').text('').hide();
+
+                // Get form values
+                const firstName = $('#firstName').val().trim();
+                const lastName = $('#lastName').val().trim();
+                const email = $('#email').val().trim();
+                const password = $('#password').val();
+
+                // Validation flag
+                let isValid = true;
+
+                // Validate First Name
+                if (firstName === '') {
+                    $('#firstNameError').text('First Name is required').show();
+                    isValid = false;
+                }
+
+                // Validate Last Name
+                if (lastName === '') {
+                    $('#lastNameError').text('Last Name is required').show();
+                    isValid = false;
+                }
+
+                // Validate Email
+                if (email === '') {
+                    $('#emailError').text('Email is required').show();
+                    isValid = false;
+                } else if (!isValidEmail(email)) {
+                    $('#emailError').text('Please enter a valid email address').show();
+                    isValid = false;
+                }
+
+                // Validate Password
+                if (password === '') {
+                    $('#passwordError').text('Password is required').show();
+                    isValid = false;
+                } else if (password.length < 8) {
+                    $('#passwordError').text('Password must be at least 8 characters long').show();
+                    isValid = false;
+                }
+
+                // If all validations pass, send to API
+                if (isValid) {
+                    // Send to Vercel API endpoint
+                    $.ajax({
+                        url: '/api/register',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        dataType: 'json',
+                        data: JSON.stringify({
+                            firstName: firstName,
+                            lastName: lastName,
+                            email: email,
+                            password: password
+                        }),
+                        success: function(response) {
+                            if (response.success) {
+                                $('#displayName').text(response.data.name);
+                                $('#displayEmail').text(response.data.email);
+                                $('#successModal').fadeIn();
+                            }
+                        },
+                        error: function(xhr) {
+                            if (xhr.responseJSON && xhr.responseJSON.errors) {
+                                // Show errors from API
+                                xhr.responseJSON.errors.forEach(function(error) {
+                                    if (error.includes('First Name')) {
+                                        $('#firstNameError').text(error).show();
+                                    } else if (error.includes('Last Name')) {
+                                        $('#lastNameError').text(error).show();
+                                    } else if (error.includes('Email') || error.includes('email')) {
+                                        $('#emailError').text(error).show();
+                                    } else if (error.includes('Password') || error.includes('password')) {
+                                        $('#passwordError').text(error).show();
+                                    }
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Close modal button
+            $('#closeModal').on('click', function() {
+                $('#successModal').fadeOut();
+                resetForm();
+            });
+
+            // Register another user button
+            $('#registerAgainBtn').on('click', function() {
+                $('#successModal').fadeOut();
+                resetForm();
+            });
+
+            // Close modal when clicking outside the modal content
+            $('#successModal').on('click', function(e) {
+                if ($(e.target).is('#successModal')) {
+                    $(this).fadeOut();
+                    resetForm();
+                }
+            });
+
+            // Reset form function
+            function resetForm() {
+                $('#registrationForm')[0].reset();
+                $('.error-message').text('').hide();
+                $('input').removeClass('error');
+            }
+
+            // Email validation helper function
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+        });
+    </script>
+</body>
+</html>

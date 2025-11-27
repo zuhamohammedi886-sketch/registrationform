@@ -1,0 +1,17 @@
+{
+  "name": "registration-form",
+  "version": "1.0.0",
+  "description": "User registration form deployed on Vercel",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel deploy --prod"
+  },
+  "keywords": [
+    "registration",
+    "form",
+    "vercel"
+  ],
+  "author": "",
+  "license": "ISC"
+}
